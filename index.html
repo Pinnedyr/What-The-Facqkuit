@@ -76,25 +76,20 @@ input:focus-visible{outline:2px solid var(--accent);border-color:transparent}
 .empty{color:var(--muted);padding:24px 0}
 .totop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(5,7,13,.8);color:var(--text);font-size:18px;cursor:pointer}
 .totop:hover{border-color:var(--accent)}
-.side{width:300px;flex:none;position:sticky;top:12px;align-self:flex-start}
-.ad{position:relative;display:flex;justify-content:center;align-items:center;max-width:100%;overflow:hidden}
-.ad small{position:absolute;top:2px;left:6px;font-size:10px;color:var(--muted);letter-spacing:.5px}
-.ad.feed{grid-column:span 2;width:auto;height:112px;border-radius:14px;background:var(--card);border:1px solid var(--line);padding-top:10px}
-.ad.feed small{top:6px;left:12px}
-.ad.half{width:300px;height:600px}
-.ad ins{width:100%;height:100%}
 footer{margin-top:56px;padding-top:24px;padding-bottom:32px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.7}
 @media(max-width:900px){.side{display:none}}
 @media(max-width:700px){.bar{position:static}.hero{padding-top:24px}}
 @media(prefers-reduced-motion:reduce){.tile,.chip,.promo{transition:none}.promo:hover{transform:none}.tile:hover{transform:none}}
-.consent{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;width:min(560px,calc(100% - 24px));display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:14px;background:#0c1222;border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.6);font-size:13px;line-height:1.5;color:var(--muted)}
-.consent[hidden],.side[hidden],.totop[hidden],.empty[hidden]{display:none}
-.consent p{margin:0;flex:1;min-width:220px}.consent a{color:var(--accent);text-decoration:underline}
-.consent div{display:flex;gap:8px}
-.consent button{height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
-.consent button.yes{background:var(--text);color:var(--bg);border-color:var(--text)}
-.consent button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--muted);cursor:pointer;text-decoration:none}.linkbtn:hover,.linkbtn:focus-visible{color:var(--text)}
+.totop[hidden],.empty[hidden]{display:none}
+.tools{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.bar .tools input{margin:0}
+.tools .chip{height:42px}
+.cell{position:relative;min-width:0}
+.cell .tile{height:100%}
+.fav{position:absolute;top:4px;left:4px;z-index:1;width:32px;height:32px;border:0;background:none;color:var(--muted);font-size:17px;cursor:pointer;opacity:.55}
+.cell:hover .fav,.fav:focus-visible,.fav[aria-pressed="true"]{opacity:1}
+.fav[aria-pressed="true"]{color:#ffd166}
+.fav:focus-visible{outline:2px solid var(--accent);border-radius:8px}
 </style>
 </head>
 <body>
@@ -127,24 +122,19 @@ footer{margin-top:56px;padding-top:24px;padding-bottom:32px;border-top:1px solid
   <main>
     <div class="bar">
       <label class="sr" for="q">Search games</label>
-      <input id="q" type="search" placeholder="Search games…" autocomplete="off">
+      <div class="tools"><input id="q" type="search" placeholder="Search games…" autocomplete="off"><button type="button" class="chip" id="random">Random game</button></div>
       <div class="chips" id="cats" role="group" aria-label="Categories"></div>
     </div>
     <div id="games"></div>
     <p class="empty" id="empty" hidden>No results. Try another word, or send us a suggestion!</p>
     <noscript><p class="empty">Please enable JavaScript to see the games.</p></noscript>
   </main>
-  <aside class="side" id="sideWrap" hidden><div class="ad half" id="adSide"></div></aside>
 </div>
 
 <footer class="wrap">
   © 2026 WTFQ.online • <a href="https://wtfq.online/about">About</a> • <a href="https://wtfq.online/privacy">Privacy</a> • Contact: <a href="https://forms.gle/sD4guvjkvL8nnBcR6" target="_blank" rel="noopener">contact form</a> or TikTok: <a href="https://www.tiktok.com/@www.wtfq.online" target="_blank" rel="noopener">@www.wtfq.online</a><br>
-  All games and web utilities featured on this site are property of their respective developers and are embedded via official distribution partners. For copyright inquiries or content removal requests, please visit our Contact page.<button type="button" id="cookieLink" class="linkbtn">Ad settings</button>
+  All games and web utilities featured on this site are property of their respective developers and are embedded via official distribution partners. For copyright inquiries or content removal requests, please visit our Contact page.
 </footer>
-<div class="consent" id="consent" role="dialog" aria-label="Ad choices" hidden>
-  <p>Ads keep this site free. Choose personalized ads, or non-personalized ads that use less tracking. See our <a href="https://wtfq.online/privacy" target="_blank" rel="noopener">privacy policy</a>.</p>
-  <div><button type="button" id="noAds">Non-personalized</button><button type="button" class="yes" id="yesAds">Personalized</button></div>
-</div>
 <button class="totop" id="totop" type="button" aria-label="Back to top" hidden>↑</button>
 
 <script>
@@ -160,30 +150,6 @@ function normalize(j){
     let u = x.url.trim();
     if(!/^https?:\/\//i.test(u)) u = "https://" + u;
     return {name: String(x.label || x.name || x.title || x.key || u), url: u, badge: x.badge, category: String(x.category || "More")};
-  });
-}
-
-/* ---------- 2. ADSENSE ----------
-   A slot with an empty ID is simply not shown. */
-const ADS = {
-  client: "ca-pub-3050155883792612",
-  feed: "7376688793",        // Display ad, fixed size 234x60 (half banner), fits two tiles wide
-  side: "9048416000"             // 300x600 unit slot ID
-};
-const FEED_EVERY = 6; // an ad tile after this many games
-
-let adsAllowed = true;
-function slotOn(id){ return adsAllowed && !!ADS.client && !!ADS[id]; }
-function fillAd(el, id, extra){
-  if(!slotOn(id)) return false;
-  el.innerHTML = '<small>Advertisement</small><ins class="adsbygoogle" style="'+extra.style+'" data-ad-client="'+ADS.client+'" data-ad-slot="'+ADS[id]+'"'+(extra.attrs||'')+'></ins>';
-  return true;
-}
-/* ad units must be in the visible page (non-zero width) before AdSense is asked to fill them */
-function pushAds(){
-  document.querySelectorAll("ins.adsbygoogle:not([data-adsbygoogle-status])").forEach(function(ins){
-    if(!ins.offsetWidth) return; // not visible yet; a later render will retry instead of hiding it permanently
-    try{ (window.adsbygoogle = window.adsbygoogle || []).push({}); }catch(e){}
   });
 }
 
@@ -205,15 +171,16 @@ function pushAds(){
     });
     h.appendChild(g);
   });
+  intro.addEventListener("click", function(){ intro.remove(); });
   setTimeout(function(){ intro.classList.add("done"); }, 1700);
   setTimeout(function(){ intro.remove(); }, 2300);
   try{ sessionStorage.setItem("wtfqIntro","1"); }catch(e){}
 })();
 
-/* ---------- categories, game grid and in-feed ads ---------- */
+/* ---------- categories and game grid ---------- */
 const box = document.getElementById("games"), empty = document.getElementById("empty"), chips = document.getElementById("cats");
 const ALL = "All";
-let activeCat = ALL, query = "", tileCount = 0, adIdx = 0;
+let activeCat = ALL, query = "";
 
 function realUrl(u){
   try{
@@ -226,17 +193,14 @@ function favicon(u){
   try{ return "https://www.google.com/s2/favicons?sz=128&domain=" + encodeURIComponent(new URL(realUrl(u)).hostname); }
   catch(e){ return ""; }
 }
-const feedAds = [];
-function feedAd(k){
-  if(!slotOn("feed")) return null;
-  if(!feedAds[k]){
-    const d = document.createElement("div"); d.className = "ad feed";
-    fillAd(d, "feed", {style:"display:inline-block;width:234px;height:60px"});
-    feedAds[k] = d;
-  }
-  return feedAds[k];
+function load(k){ try{ const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; }catch(e){ return []; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+let favs = load("wtfqFavs"), recent = load("wtfqRecent");
+function played(u){
+  recent = [u].concat(recent.filter(function(x){ return x !== u; })).slice(0, 8);
+  save("wtfqRecent", recent);
 }
-function tile(g, i){
+function tile(g){
   const a = document.createElement("a");
   a.className = "tile"; a.href = realUrl(g.url); a.target = "_blank"; a.rel = "noopener";
   const ico = document.createElement("div"); ico.className = "ico";
@@ -245,39 +209,53 @@ function tile(g, i){
   ico.appendChild(im); a.appendChild(ico);
   if(g.badge){ const b = document.createElement("div"); b.className = "badge " + g.badge; b.textContent = g.badge; a.appendChild(b); }
   const s = document.createElement("span"); s.textContent = g.name; a.appendChild(s);
-  return a;
-}
-function makeGrid(items, withAds){
-  const gr = document.createElement("div"); gr.className = "grid";
-  items.forEach(function(g, i){
-    gr.appendChild(tile(g, i));
-    tileCount++;
-    // first ad after FEED_EVERY tiles, then one every 18 tiles; none while searching
-    if(withAds && (tileCount === FEED_EVERY || (tileCount > FEED_EVERY && (tileCount - FEED_EVERY) % 18 === 0))){
-      const ad = feedAd(adIdx++); if(ad) gr.appendChild(ad);
-    }
+  a.addEventListener("click", function(){ played(g.url); });
+  const cell = document.createElement("div"); cell.className = "cell";
+  const f = document.createElement("button"); f.type = "button"; f.className = "fav";
+  const on = favs.indexOf(g.url) >= 0;
+  f.textContent = on ? "★" : "☆";
+  f.setAttribute("aria-pressed", on ? "true" : "false");
+  f.setAttribute("aria-label", "Favorite " + g.name);
+  f.addEventListener("click", function(){
+    favs = on ? favs.filter(function(x){ return x !== g.url; }) : favs.concat(g.url);
+    save("wtfqFavs", favs);
+    const y = window.scrollY; render(); window.scrollTo(0, y);
   });
+  cell.appendChild(a); cell.appendChild(f);
+  return cell;
+}
+function makeGrid(items){
+  const gr = document.createElement("div"); gr.className = "grid";
+  items.forEach(function(g){ gr.appendChild(tile(g)); });
   return gr;
 }
-function render(){
-  box.innerHTML = ""; tileCount = 0; adIdx = 0;
+function section(title, items){
+  if(!items.length) return;
+  const h = document.createElement("h2"); h.className = "cat"; h.textContent = title;
+  box.appendChild(h); box.appendChild(makeGrid(items));
+}
+function byUrls(urls){
+  return urls.map(function(u){ return GAMES.find(function(g){ return g.url === u; }); }).filter(Boolean);
+}
+function matches(){
   const q = query.trim().toLowerCase();
-  const list = GAMES.filter(function(g){
-    return (activeCat === ALL || g.category === activeCat) && (!q || g.name.toLowerCase().includes(q));
+  return GAMES.filter(function(g){
+    return (activeCat === ALL || g.category === activeCat) && (!q || (g.name + " " + g.category).toLowerCase().includes(q));
   });
+}
+function render(){
+  if(!GAMES.length) return;
+  box.innerHTML = "";
+  const list = matches();
   empty.textContent = "No results. Try another word, or send us a suggestion!";
   empty.hidden = list.length > 0;
-  if(activeCat === ALL && !q){
-    CATS.forEach(function(c){
-      const items = list.filter(function(g){ return g.category === c; });
-      if(!items.length) return;
-      const h = document.createElement("h2"); h.className = "cat"; h.textContent = c;
-      box.appendChild(h); box.appendChild(makeGrid(items, true));
-    });
+  if(activeCat === ALL && !query.trim()){
+    section("Favorites", byUrls(favs));
+    section("Recently played", byUrls(recent));
+    CATS.forEach(function(c){ section(c, list.filter(function(g){ return g.category === c; })); });
   } else {
-    box.appendChild(makeGrid(list, !q));
+    box.appendChild(makeGrid(list));
   }
-  pushAds();
 }
 function buildChips(){
   chips.innerHTML = "";
@@ -295,7 +273,8 @@ function buildChips(){
 }
 async function loadGames(){
   try{
-    const r = await fetch("https://www.wtfq.online/games.json", {cache:"no-cache"});
+    let r = await fetch("/games.json", {cache:"no-cache"}).catch(function(){ return null; });
+    if(!r || !r.ok) r = await fetch("https://www.wtfq.online/games.json", {cache:"no-cache"});
     if(!r.ok) throw new Error("HTTP " + r.status);
     GAMES = normalize(await r.json());
   }catch(e){ GAMES = []; }
@@ -319,7 +298,20 @@ loadGames();
     window.scrollTo({top:0, behavior: calm ? "auto" : "smooth"});
   });
 })();
-document.getElementById("q").addEventListener("input", function(e){ query = e.target.value; render(); });
+const search = document.getElementById("q");
+search.addEventListener("input", function(){ query = search.value; render(); });
+function open_(g){ played(g.url); window.open(realUrl(g.url), "_blank", "noopener"); render(); }
+search.addEventListener("keydown", function(e){
+  if(e.key === "Enter" && query.trim()){ const g = matches()[0]; if(g) open_(g); }
+  if(e.key === "Escape"){ search.value = query = ""; render(); }
+});
+addEventListener("keydown", function(e){
+  if(e.key === "/" && document.activeElement !== search){ e.preventDefault(); search.focus(); }
+});
+document.getElementById("random").addEventListener("click", function(){
+  const list = matches().filter(function(g){ return g.category !== "Tools & School"; });
+  if(list.length) open_(list[Math.floor(Math.random() * list.length)]);
+});
 
 
 
@@ -350,34 +342,6 @@ document.getElementById("q").addEventListener("input", function(e){ query = e.ta
   size(); requestAnimationFrame(draw);
 })();
 
-/* ---------- ads: shown to everyone; the banner only chooses personalized or not ---------- */
-const banner = document.getElementById("consent");
-function setupSide(){
-  const wrap = document.getElementById("sideWrap");
-  if(matchMedia("(min-width:901px)").matches && slotOn("side")){
-    wrap.hidden = false;
-    if(fillAd(document.getElementById("adSide"), "side", {style:"display:inline-block;width:300px;height:600px"})) pushAds();
-  } else wrap.hidden = true;
-}
-let saved = null; try{ saved = localStorage.getItem("wtfqAds"); }catch(e){}
-window.adsbygoogle = window.adsbygoogle || [];
-window.adsbygoogle.requestNonPersonalizedAds = saved === "yes" ? 0 : 1; // non-personalized unless the visitor opted in
-(function(){
-  const sc = document.createElement("script");
-  sc.async = true;
-  sc.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADS.client;
-  document.head.appendChild(sc);
-})();
-setupSide();
-if(!saved) banner.hidden = false;
-function choose(v){
-  try{ localStorage.setItem("wtfqAds", v); }catch(e){}
-  banner.hidden = true;
-  if((v === "yes") !== (saved === "yes")) location.reload(); else saved = v;
-}
-document.getElementById("yesAds").addEventListener("click", function(){ choose("yes"); });
-document.getElementById("noAds").addEventListener("click", function(){ choose("no"); });
-document.getElementById("cookieLink").addEventListener("click", function(){ banner.hidden = false; });
 </script>
 </body>
 </html>
